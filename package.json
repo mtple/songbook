@@ -1,0 +1,13 @@
+{
+  "name": "songbook",
+  "version": "1.0.0",
+  "description": "Your own chords and lyrics, without the ads.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node --test"
+  }
+}
