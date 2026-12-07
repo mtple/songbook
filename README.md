@@ -45,7 +45,7 @@ Optional. If you connect a free database that you own, your songs are also saved
 
 Songs already on that device are copied into the database.
 
-**On your other devices:** in Settings on a connected device, press "Copy link for another device", open that link on the other device, and enter your password.
+**On your other devices:** in Settings on a connected device, press "Copy link for another device". On the other device, open that link, or paste it into the "Database address" box in Settings (do this if you use Songbook from your phone's Home Screen, because links open in the browser instead). Then enter your password.
 
 **How the password works.** The password is stored, scrambled, inside your own database. A device that enters it correctly is handed a long random token, and the database refuses to show or change any song without that token. The password never goes to the Songbook website; your device talks directly to your database.
 

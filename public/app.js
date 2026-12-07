@@ -480,7 +480,7 @@ function showSettings(message = '') {
       </div>` : `
       <p>Optional. Connect a free database that you own to keep a copy of your songs online and share them between your devices. <a href="${REPO}#connect-your-own-database" target="_blank" rel="noopener">How to set one up</a></p>
       <form class="form" id="connect">
-        <label>Database address <input name="url" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://abcdefgh.supabase.co" value="${esc(offered?.url)}"></label>
+        <label>Database address, or a link copied from another device <input name="url" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://abcdefgh.supabase.co" value="${esc(offered?.url)}"></label>
         <label>Publishable key <input name="key" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sb_publishable_…" value="${esc(offered?.key)}"></label>
         <div class="form" id="passwords" hidden>
           <label><span id="passwordLabel"></span> <input type="password" name="password" minlength="8"></label>
@@ -528,7 +528,7 @@ function showSettings(message = '') {
       const link = `${location.origin}/#connect?${new URLSearchParams({ url: conn.url, key: conn.key })}`;
       try {
         await navigator.clipboard.writeText(link);
-        setStatus('#databaseStatus', 'Link copied. Open it on your other device and enter your password there.');
+        setStatus('#databaseStatus', 'Link copied. Open it on your other device, or paste it into the “Database address” box there, then enter your password.');
       } catch {
         prompt('Copy this link and open it on your other device:', link);
       }
@@ -566,7 +566,18 @@ function showSettings(message = '') {
     $('#passwords').hidden = true;
     $('#connectGo').textContent = 'Continue';
   };
-  form.url.oninput = form.key.oninput = reset;
+  form.key.oninput = reset;
+  form.url.oninput = () => {
+    // Pasting a whole "link for another device" here fills in both boxes. (A link can't open an
+    // app that was added to a phone's Home Screen, so pasting is the way in there.)
+    const at = form.url.value.indexOf('#connect?');
+    if (at >= 0) {
+      const params = new URLSearchParams(form.url.value.slice(at + 9));
+      form.url.value = params.get('url') || '';
+      form.key.value = params.get('key') || '';
+    }
+    reset();
+  };
   form.onsubmit = async (e) => {
     e.preventDefault();
     const go = $('#connectGo');
