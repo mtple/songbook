@@ -41,7 +41,7 @@ Optional. If you connect a free database that you own, your songs are also saved
    - the **publishable key**, which starts with `sb_publishable_` (the older `anon` key works too)
 
    Never use the *secret* or *service_role* key.
-4. In Songbook, open **Settings**, and under **Your own database** paste in the address and the key. Press **Continue**, then choose a password.
+4. In Songbook, open **Settings**, and under **Your own database** paste in the address and the key, type a password, and press **Connect**. Because the database is new, you'll be asked to type the password a second time, and it becomes the database's password.
 
 Songs already on that device are copied into the database.
 

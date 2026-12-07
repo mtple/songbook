@@ -482,13 +482,12 @@ function showSettings(message = '') {
       <form class="form" id="connect">
         <label>Database address, or a link copied from another device <input name="url" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://abcdefgh.supabase.co" value="${esc(offered?.url)}"></label>
         <label>Publishable key <input name="key" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sb_publishable_…" value="${esc(offered?.key)}"></label>
-        <div class="form" id="passwords" hidden>
-          <label><span id="passwordLabel"></span> <input type="password" name="password" minlength="8"></label>
-          <label id="repeatField">Repeat password <input type="password" name="repeat" minlength="8" autocomplete="new-password"></label>
-        </div>
-        <button class="btn primary" id="connectGo">Continue</button>
+        <label>Database password <input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+        <label id="repeatField" hidden>Type the password again <input type="password" name="repeat" minlength="8" autocomplete="new-password"></label>
+        <p class="status" id="databaseStatus" role="status">${esc(message)}</p>
+        <button class="btn primary" id="connectGo">Connect</button>
       </form>`}
-      <p class="status" id="databaseStatus" role="status">${esc(message)}</p>
+      ${conn ? `<p class="status" id="databaseStatus" role="status">${esc(message)}</p>` : ''}
     </section>
     <section class="set">
       <h2>About</h2>
@@ -557,16 +556,16 @@ function showSettings(message = '') {
     return;
   }
 
-  // Connecting takes two steps: check the address and key, then ask for the password
-  // (a new one if the database has none yet, otherwise the existing one).
+  // Connecting: the database is asked whether it already has a password. If it does, the one typed
+  // here is checked. If it doesn't (a brand-new database), the person types it a second time and it
+  // becomes the database's password.
   const form = $('#connect');
-  let step = null; // 'new' or 'existing' once the database has answered
-  const reset = () => {
-    step = null;
-    $('#passwords').hidden = true;
-    $('#connectGo').textContent = 'Continue';
+  const go = $('#connectGo');
+  const forget = () => {
+    $('#repeatField').hidden = true;
+    form.repeat.required = false;
   };
-  form.key.oninput = reset;
+  form.key.oninput = forget;
   form.url.oninput = () => {
     // Pasting a whole "link for another device" here fills in both boxes. (A link can't open an
     // app that was added to a phone's Home Screen, so pasting is the way in there.)
@@ -576,31 +575,25 @@ function showSettings(message = '') {
       form.url.value = params.get('url') || '';
       form.key.value = params.get('key') || '';
     }
-    reset();
+    forget();
   };
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const go = $('#connectGo');
     go.disabled = true;
+    go.textContent = 'Connecting…';
+    setStatus('#databaseStatus', '');
     try {
       const target = { url: storage.databaseAddress(form.url.value), key: form.key.value.trim() };
-      if (!step) {
-        setStatus('#databaseStatus', 'Checking the database…');
-        step = (await storage.databaseState(target)).configured ? 'existing' : 'new';
-        $('#passwords').hidden = false;
-        $('#passwordLabel').textContent = step === 'new' ? 'Choose a password for your database' : 'Your database password';
-        $('#repeatField').hidden = step !== 'new';
-        form.password.autocomplete = step === 'new' ? 'new-password' : 'current-password';
-        form.password.required = true;
-        form.repeat.required = step === 'new';
-        go.textContent = 'Connect';
-        setStatus('#databaseStatus', step === 'new' ? 'Found it. Choose a password. You’ll type it once on each device.' : 'Found it. Enter its password.');
-        form.password.focus();
-      } else if (step === 'new' && form.password.value !== form.repeat.value) {
+      const firstTime = !(await storage.databaseState(target)).configured;
+      if (firstTime && $('#repeatField').hidden) {
+        $('#repeatField').hidden = false;
+        form.repeat.required = true;
+        form.repeat.focus();
+        setStatus('#databaseStatus', 'This database is new, so this will become its password. Type it again to confirm.');
+      } else if (firstTime && form.password.value !== form.repeat.value) {
         setStatus('#databaseStatus', 'Those two passwords are different.', true);
       } else {
-        setStatus('#databaseStatus', 'Connecting…');
-        target.token = await storage.databaseLogin(target, form.password.value, step === 'new');
+        target.token = await storage.databaseLogin(target, form.password.value, firstTime);
         // Songs on this device that the database doesn't have yet are added to it; nothing is dropped.
         const theirs = (await storage.listSongs(target)).map((row) => cleanSong(row));
         const mine = missingFrom(theirs, songs);
@@ -617,8 +610,9 @@ function showSettings(message = '') {
       setStatus('#databaseStatus', err.message, true);
     }
     go.disabled = false;
+    go.textContent = 'Connect';
   };
-  if (offered?.url && offered?.key) form.requestSubmit();
+  if (offered?.url && offered?.key) form.password.focus();
 }
 
 // Hands the person a file holding every song. Returns true if it was saved.
