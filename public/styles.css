@@ -16,7 +16,7 @@
   }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overscroll-behavior-y: contain; } /* the app has its own pull-to-refresh */
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 860px; margin: 0 auto; padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
 h1, h2 { margin: 0; font-size: 1.25rem; }
@@ -43,6 +43,9 @@ textarea { font: 13px/1.45 var(--mono); white-space: pre; overflow: auto; resize
 .note { margin: 12px 0 0; padding: 10px 12px; background: var(--surface); border-radius: 10px; color: var(--muted); font-size: .9rem; }
 .status { min-height: 1.4em; margin: 8px 0; color: var(--muted); font-size: .9rem; }
 .status.bad { color: var(--danger); }
+
+#pull { position: fixed; z-index: 5; left: 50%; bottom: 100%; margin-bottom: calc(-8px - env(safe-area-inset-top)); padding: 8px 16px; transform: translate(-50%, 0); opacity: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: .85rem; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); pointer-events: none; }
+#pull:empty { display: none; }
 
 /* Library */
 #q { margin: 14px 0 6px; }

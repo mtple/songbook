@@ -118,7 +118,7 @@ function takeConnectLink() {
 
 function showLibrary() {
   app.innerHTML = `
-    <header class="bar"><h1>Songbook</h1><button class="ghost" id="install" hidden>Install app</button><button class="ghost" id="sort"></button><a class="ghost icon gear" href="#/settings" aria-label="Settings">⚙︎</a></header>
+    <header class="bar"><h1>Songbook</h1><button class="ghost" id="install" hidden>Install app</button><button class="ghost" id="sort"></button><a class="ghost icon gear" href="#/settings" aria-label="Settings" title="Settings">⚙︎</a></header>
     ${conn && cloud === 'offline' ? '<p class="note">Can’t reach your database right now. Showing the copy saved on this device.</p>' : ''}
     ${conn && cloud === 'locked' ? '<p class="note">This device needs your database password again. <a href="#/settings">Reconnect</a></p>' : ''}
     ${!conn && songs.length && backup.changes >= 5 ? '<p class="note" id="backupHint">Your songs are saved only on this device. <button class="ghost" id="backupNow">Save a backup file</button> <button class="ghost" id="backupLater">Later</button></p>' : ''}
@@ -349,6 +349,52 @@ window.addEventListener('resize', () => {
   if (window.innerWidth === lastWidth) return;
   lastWidth = window.innerWidth;
   if (current) redraw();
+});
+
+// Pull down from the top of the page to refresh (touch screens). An app on a phone's Home Screen has
+// no reload button, so this is how to fetch the newest version of the app and the newest songs.
+const PULL = 90; // how far to pull, in pixels
+const puller = $('#pull');
+let pull = null; // { x, y, far } while a finger that started at the top of the page is down
+const showPull = (far, label) => {
+  puller.textContent = label;
+  puller.style.transform = `translate(-50%, ${Math.min(far, PULL * 1.3) * 0.7}px)`;
+  puller.style.opacity = Math.min(1, far / (PULL * 0.6));
+};
+window.addEventListener(
+  'touchstart',
+  (e) => {
+    // Not while typing or editing (a refresh would lose the words), and not over a dialog.
+    const busy = view === 'edit' || $('dialog[open]') || e.target.closest?.('input, textarea, .tools');
+    pull = !busy && window.scrollY <= 0 && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, far: 0 } : null;
+  },
+  { passive: true }
+);
+window.addEventListener(
+  'touchmove',
+  (e) => {
+    if (!pull) return;
+    const across = Math.abs(e.touches[0].clientX - pull.x);
+    pull.far = e.touches[0].clientY - pull.y;
+    if (window.scrollY > 0 || e.touches.length > 1 || (pull.far < 20 && across > 20)) {
+      pull = null; // scrolling the page, pinching, or swiping sideways
+      return showPull(0, '');
+    }
+    if (pull.far > 10) showPull(pull.far, pull.far >= PULL ? 'Release to refresh' : 'Pull to refresh');
+  },
+  { passive: true }
+);
+const endPull = () => {
+  const refresh = pull && pull.far >= PULL;
+  pull = null;
+  if (!refresh) return showPull(0, '');
+  showPull(PULL, 'Refreshing…');
+  location.reload();
+};
+window.addEventListener('touchend', endPull);
+window.addEventListener('touchcancel', () => {
+  pull = null;
+  showPull(0, '');
 });
 
 // Auto-scroll, and keeping the screen awake while a song is open.

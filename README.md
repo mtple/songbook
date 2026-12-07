@@ -12,7 +12,7 @@ Paste a link to a chords page (an Ultimate Guitar page, for example) and the son
 - **Play along.** Auto-scroll with adjustable speed, bigger or smaller text, and the screen stays awake while a song is open.
 - **Transpose.** Move a song up or down a key; the chords stay above the right words.
 - **Chord diagrams** for the chords in each song.
-- **Works offline** and can be installed on your phone's home screen like an app.
+- **Works offline** and can be installed on your phone's home screen like an app. Pull down from the top of the page to refresh.
 - **Light and dark mode.**
 - **No account.** Your songs are saved on your own device. Nobody else can see them.
 
