@@ -4,7 +4,7 @@ Your own chords and lyrics, without the ads.
 
 Paste a link to a chords page (an Ultimate Guitar page, for example) and the song is saved to your songbook. No account, no sign-up, nothing to pay for.
 
-**Use it here:** https://songbook-matt-lee.vercel.app
+**Use it here:** https://songbook.mtle3.com
 
 ## What it does
 
