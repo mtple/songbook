@@ -32,6 +32,10 @@ test('an Ultimate Guitar page with no text version explains itself', () => {
   assert.throws(() => parsePage(ugPage({ tab: { type: 'Pro' }, tab_view: {} }), 'https://tabs.ultimate-guitar.com/tab/x'), /no text version/);
 });
 
+test('an Ultimate Guitar page that is not a song says so', () => {
+  assert.throws(() => parsePage(ugPage({ results: [] }), 'https://www.ultimate-guitar.com/search.php?value=x'), /isn't a song/);
+});
+
 test('other sites: the biggest <pre> block is the sheet', () => {
   const html = '<title>A Song &amp; Chords</title><pre>tiny</pre><pre>C       G\nThese are the words to the song<br>Am      F\nAnd some more of them</pre>';
   const song = parsePage(html, 'https://example.com/song');
