@@ -120,7 +120,7 @@ function showLibrary() {
   app.innerHTML = `
     <header class="bar"><h1>Songbook</h1><button class="ghost" id="install" hidden>Install app</button><button class="ghost" id="sort"></button><a class="ghost icon gear" href="#/settings" aria-label="Settings" title="Settings">⚙︎</a></header>
     ${conn && cloud === 'offline' ? '<p class="note">Can’t reach your database right now. Showing the copy saved on this device.</p>' : ''}
-    ${conn && cloud === 'locked' ? '<p class="note">This device needs your database password again. <a href="#/settings">Reconnect</a></p>' : ''}
+    ${conn && cloud === 'locked' ? '<p class="note">This device needs your Songbook password again. <a href="#/settings">Reconnect</a></p>' : ''}
     ${!conn && songs.length && backup.changes >= 5 ? '<p class="note" id="backupHint">Your songs are saved only on this device. <button class="ghost" id="backupNow">Save a backup file</button> <button class="ghost" id="backupLater">Later</button></p>' : ''}
     ${iosHint() ? '<p class="note" id="iosHint">On an iPhone, add Songbook to your Home Screen before adding songs: tap the Share button in Safari, then “Add to Home Screen”. The Home Screen app keeps its own library, and Safari can clear songs saved in the browser if you don’t visit for a while. <button class="ghost" id="iosHintOk">Got it</button></p>' : ''}
     <input type="search" id="q" placeholder="Search songs and artists" aria-label="Search songs and artists" value="${esc(query)}">
@@ -516,7 +516,7 @@ function showSettings(message = '') {
       <p>Connected to <b>${esc(host)}</b>. Your songs are saved there and on this device.</p>
       ${cloud === 'locked' ? `
       <form class="form" id="unlock">
-        <label>This device needs the database password again <input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+        <label>This device needs your Songbook password again <input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
         <button class="btn primary">Reconnect</button>
       </form>` : ''}
       ${cloud === 'offline' ? '<p class="note">Can’t reach it right now. Showing the copy saved on this device.</p>' : ''}
@@ -528,7 +528,8 @@ function showSettings(message = '') {
       <form class="form" id="connect">
         <label>Database address, or a link copied from another device <input name="url" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://abcdefgh.supabase.co" value="${esc(offered?.url)}"></label>
         <label>Publishable key <input name="key" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sb_publishable_…" value="${esc(offered?.key)}"></label>
-        <label>Database password <input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+        <label>Songbook password <input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
+        <p class="hint">Connecting a new database? Choose a password here. You’ll type the same one on your other devices.</p>
         <label id="repeatField" hidden>Type the password again <input type="password" name="repeat" minlength="8" autocomplete="new-password"></label>
         <p class="status" id="databaseStatus" role="status">${esc(message)}</p>
         <button class="btn primary" id="connectGo">Connect</button>
@@ -604,7 +605,7 @@ function showSettings(message = '') {
 
   // Connecting: the database is asked whether it already has a password. If it does, the one typed
   // here is checked. If it doesn't (a brand-new database), the person types it a second time and it
-  // becomes the database's password.
+  // becomes their Songbook password.
   const form = $('#connect');
   const go = $('#connectGo');
   const forget = () => {
@@ -635,7 +636,7 @@ function showSettings(message = '') {
         $('#repeatField').hidden = false;
         form.repeat.required = true;
         form.repeat.focus();
-        setStatus('#databaseStatus', 'This database is new, so this will become its password. Type it again to confirm.');
+        setStatus('#databaseStatus', 'This database is new, so this becomes your Songbook password. Type it again to confirm.');
       } else if (firstTime && form.password.value !== form.repeat.value) {
         setStatus('#databaseStatus', 'Those two passwords are different.', true);
       } else {

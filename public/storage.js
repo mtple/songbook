@@ -94,7 +94,7 @@ async function call(conn, path, { method = 'GET', body, prefer } = {}) {
   if (response.ok) return data;
   const code = data?.code;
   if (code === 'P0001') throw problem('refused', data.message); // a message written for people, from the setup script
-  if (code === '42501') throw problem('locked', 'This device needs your database password again. Open Settings to reconnect.');
+  if (code === '42501') throw problem('locked', 'This device needs your Songbook password again. Open Settings to reconnect.');
   if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || code === '42883') {
     throw problem('not-set-up', 'That database isn’t set up for Songbook yet. Run the setup script in it first.');
   }
@@ -133,7 +133,7 @@ export async function updateSong(conn, id, changes) {
   const rows = await call(conn, `songs?id=eq.${id}`, { method: 'PATCH', body: changes, prefer: 'return=representation' });
   if (rows[0]) return rows[0];
   // No row came back: either this device's token is no longer accepted, or the song is gone.
-  if (!(await databaseState(conn)).authed) throw problem('locked', 'This device needs your database password again. Open Settings to reconnect.');
+  if (!(await databaseState(conn)).authed) throw problem('locked', 'This device needs your Songbook password again. Open Settings to reconnect.');
   throw problem('missing', 'That song is no longer in your database.');
 }
 
