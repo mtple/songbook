@@ -118,13 +118,15 @@ function takeConnectLink() {
 
 function showLibrary() {
   app.innerHTML = `
-    <header class="bar"><h1>Songbook</h1><button class="ghost" id="install" hidden>Install app</button><button class="ghost" id="sort"></button><a class="ghost icon gear" href="#/settings" aria-label="Settings" title="Settings">⚙︎</a></header>
+    <header class="bar"><h1>Songbook</h1><button class="ghost" id="sort"></button><a class="ghost icon gear" href="#/settings" aria-label="Settings" title="Settings">⚙︎</a></header>
     ${conn && cloud === 'offline' ? '<p class="note">Can’t reach your database right now. Showing the copy saved on this device.</p>' : ''}
     ${conn && cloud === 'locked' ? '<p class="note">This device needs your Songbook password again. <a href="#/settings">Reconnect</a></p>' : ''}
     ${!conn && songs.length && backup.changes >= 5 ? '<p class="note" id="backupHint">Your songs are saved only on this device. <button class="ghost" id="backupNow">Save a backup file</button> <button class="ghost" id="backupLater">Later</button></p>' : ''}
     ${iosHint() ? '<p class="note" id="iosHint">On an iPhone, add Songbook to your Home Screen before adding songs: tap the Share button in Safari, then “Add to Home Screen”. The Home Screen app keeps its own library, and Safari can clear songs saved in the browser if you don’t visit for a while. <button class="ghost" id="iosHintOk">Got it</button></p>' : ''}
+    <p class="note" id="installHint" hidden>Put Songbook on your Home Screen. It opens like any other app and works offline. <span class="acts"><button class="btn primary" id="installNow">Install</button><button class="btn" id="installLater">Not now</button></span></p>
     <input type="search" id="q" placeholder="Search songs and artists" aria-label="Search songs and artists" value="${esc(query)}">
     <ul class="list" id="list"></ul>
+    <p class="foot">Songbook is free and open source. <a href="${REPO}" target="_blank" rel="noopener">See the code on GitHub</a></p>
     <button class="fab" id="addBtn">＋ Add song</button>`;
   const draw = () => {
     $('#sort').textContent = prefs.sort === 'recent' ? 'Newest first' : 'A to Z';
@@ -148,12 +150,16 @@ function showLibrary() {
     draw();
   };
   $('#addBtn').onclick = () => openAdd();
-  $('#install').hidden = !installEvent;
-  $('#install').onclick = async () => {
+  offerInstall();
+  $('#installNow').onclick = async () => {
     installEvent.prompt();
     await installEvent.userChoice;
     installEvent = null;
-    $('#install').hidden = true;
+    offerInstall();
+  };
+  $('#installLater').onclick = () => {
+    save('installHintSeen', true);
+    offerInstall();
   };
   if ($('#iosHintOk')) {
     $('#iosHintOk').onclick = () => {
@@ -173,12 +179,23 @@ function showLibrary() {
   }
 }
 
-// Installing as an app: browsers that support it hand us an install prompt; iPhones need a manual step.
+// Installing as an app is for phones and tablets only. Browsers that support it hand us an install prompt,
+// which we offer on the home screen; iPhones need a manual step. Computers aren't offered an install at all:
+// taking the app's manifest off the page stops the browser from suggesting one in its address bar.
+const handheld = matchMedia('(pointer: coarse)').matches;
+if (!handheld) document.querySelector('link[rel="manifest"]')?.remove();
 let installEvent = null;
+const offerInstall = () => {
+  if ($('#installHint')) $('#installHint').hidden = !(handheld && installEvent && !load('installHintSeen', false));
+};
+window.addEventListener('appinstalled', () => {
+  installEvent = null;
+  offerInstall();
+});
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   installEvent = e;
-  if ($('#install')) $('#install').hidden = false;
+  offerInstall();
 });
 const iosHint = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone && !load('iosHintSeen', false);
 
@@ -538,7 +555,7 @@ function showSettings(message = '') {
     </section>
     <section class="set">
       <h2>About</h2>
-      <p>Songbook is free and open source. <a href="${REPO}" target="_blank" rel="noopener">Source code and instructions</a></p>
+      <p>Songbook is free and open source. <a href="${REPO}" target="_blank" rel="noopener">Source code and instructions on GitHub</a></p>
     </section>`;
 
   for (const button of app.querySelectorAll('[data-theme-choice]')) {

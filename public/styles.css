@@ -41,6 +41,9 @@ textarea { font: 13px/1.45 var(--mono); white-space: pre; overflow: auto; resize
 .gear { font-size: 1.35rem; }
 .note .ghost { display: inline; min-height: 0; min-width: 0; padding: 0 0 0 6px; font: inherit; color: var(--accent); }
 .note { margin: 12px 0 0; padding: 10px 12px; background: var(--surface); border-radius: 10px; color: var(--muted); font-size: .9rem; }
+.note .acts { display: flex; gap: 8px; margin-top: 10px; }
+.note .acts .btn { min-height: 40px; font-size: .95rem; }
+.note .acts .btn:not(.primary) { background: transparent; }
 .status { min-height: 1.4em; margin: 8px 0; color: var(--muted); font-size: .9rem; }
 .status.bad { color: var(--danger); }
 
@@ -53,6 +56,8 @@ textarea { font: 13px/1.45 var(--mono); white-space: pre; overflow: auto; resize
 .list a { display: flex; flex-direction: column; padding: 12px 2px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--text); }
 .list span { color: var(--muted); font-size: .88rem; }
 .empty { margin: 48px 8px; text-align: center; color: var(--muted); }
+.foot { margin: 28px 8px 0; text-align: center; color: var(--muted); font-size: .85rem; }
+.foot a { white-space: nowrap; }
 .fab { position: fixed; right: max(16px, calc(50vw - 414px)); bottom: calc(20px + env(safe-area-inset-bottom)); min-height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); cursor: pointer; }
 
 /* Song */
